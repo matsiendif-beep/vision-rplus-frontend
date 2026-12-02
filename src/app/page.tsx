@@ -196,7 +196,7 @@ export default function LandingPage() {
             </Link>
             <a href="#demo"
               className="w-full sm:w-auto border-2 border-brand-navy text-brand-navy font-semibold px-8 py-4 rounded-2xl text-lg hover:bg-brand-navy hover:text-white transition-all">
-              ▶ Voir la démo (4 min)
+              ▶ Voir la démo (1 min)
             </a>
           </div>
 
@@ -220,13 +220,13 @@ export default function LandingPage() {
       <section id="demo" className="pb-20 px-4 sm:px-6 bg-white scroll-mt-20">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-brand-navy mb-3">Vision R+ en 4 minutes</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold text-brand-navy mb-3">Vision R+ en 1 minute</h2>
             <p className="text-gray-500">De la création du compte au bilan : voyez le logiciel en action, sans rien installer.</p>
           </div>
           <div className="rounded-2xl overflow-hidden shadow-2xl border border-gray-100 bg-brand-navy aspect-video">
             <video
               className="w-full h-full"
-              src="/demo/visionrplus-demo.mp4"
+              src="/demo/visionrplus-demo-courte.mp4"
               poster="/demo/visionrplus-demo-apercu.jpg"
               controls
               playsInline
@@ -235,7 +235,14 @@ export default function LandingPage() {
               Votre navigateur ne peut pas lire cette vidéo.
             </video>
           </div>
-          <div className="text-center mt-8">
+          <p className="text-center mt-4 text-sm text-gray-500">
+            Envie de tout voir ?{' '}
+            <a href="/demo/visionrplus-demo-complete.mp4" target="_blank" rel="noopener"
+              className="font-semibold text-brand-navy underline hover:text-brand-orange">
+              ▶ Voir la démo complète (4 min)
+            </a>
+          </p>
+          <div className="text-center mt-6">
             <Link href="/auth/register"
               className="inline-block bg-brand-orange hover:bg-brand-orange-400 text-white font-bold px-8 py-4 rounded-2xl text-lg transition-all hover:shadow-lg hover:-translate-y-0.5">
               Essayer gratuitement
