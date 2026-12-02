@@ -20,7 +20,7 @@ export default function ConfidentialitePage() {
 
       <H2 id="responsable">1. Responsable du traitement</H2>
       <P>
-        {PUBLISHER.name}, {PUBLISHER.status.toLowerCase()}, {PUBLISHER.address}. Contact pour toute question relative
+        {PUBLISHER.legalName}, {PUBLISHER.status.toLowerCase()}, SIREN {PUBLISHER.siren}, {PUBLISHER.address}. Contact pour toute question relative
         à vos données : <a href={`mailto:${PUBLISHER.email}`} className="underline">{PUBLISHER.email}</a>.
       </P>
 

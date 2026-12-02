@@ -12,9 +12,16 @@ export const LEGAL_VERSION_LABEL = '25 novembre 2026';
 
 export const PUBLISHER = {
   name:      'Arnaud Frédéric MOUSSOUNDA MATSIENDI',
+  // Nom légal : la mention « EI » doit suivre le nom sur tous les documents (loi du 14 février 2022)
+  legalName: 'Arnaud Frédéric MOUSSOUNDA MATSIENDI EI',
   status:    'Entrepreneur individuel',
-  // À compléter dès l'immatriculation : remplacer null par le numéro, ex. '123 456 789 00012'
+  regime:    'micro-entreprise',
+  siren:     '133 640 391',
+  // SIRET : à indiquer une fois confirmé par l'avis de situation INSEE (ex. '133 640 391 00016')
   siret:     null as string | null,
+  ape:       '5829C (édition de logiciels applicatifs)',
+  // Registre : à indiquer une fois l'inscription confirmée par le greffe (ex. 'RCS Toulouse 133 640 391')
+  registry:  null as string | null,
   address:   '11 rue des Fauvettes, 31700 Beauzelle, France',
   phone:     '07 46 43 57 82',
   phoneIntl: '+33746435782',
@@ -25,7 +32,11 @@ export const PUBLISHER = {
 };
 
 export const siretLabel = () =>
-  PUBLISHER.siret ? `SIRET ${PUBLISHER.siret}` : 'Immatriculation en cours (le numéro SIRET sera indiqué dès son attribution)';
+  [
+    PUBLISHER.siret ? `SIRET ${PUBLISHER.siret}` : `SIREN ${PUBLISHER.siren}`,
+    `code APE ${PUBLISHER.ape}`,
+    PUBLISHER.registry ?? 'inscription au Registre national des entreprises en cours',
+  ].join(' — ');
 
 export const PLANS = {
   free:    { name: 'Gratuit', eur: 0,  xaf: 0,      companies: 1,  entries: 10 },

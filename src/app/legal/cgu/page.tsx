@@ -21,7 +21,7 @@ export default function CguPage() {
         souscription des formules payantes.
       </P>
       <P>
-        Le Service est édité par {PUBLISHER.name}, {PUBLISHER.status.toLowerCase()}, {PUBLISHER.address}{' '}
+        Le Service est édité par {PUBLISHER.legalName}, {PUBLISHER.status.toLowerCase()}, {PUBLISHER.address}{' '}
         — {siretLabel()} —, ci-après « Vision R+ » ou « nous ». Toute personne qui crée un compte est ci-après
         le « Client » ou « vous ».
       </P>
@@ -196,7 +196,7 @@ export default function CguPage() {
 
       <H2 id="contact">16. Contact</H2>
       <P>
-        {PUBLISHER.name} — {PUBLISHER.address} — {PUBLISHER.email} — {PUBLISHER.phone}.
+        {PUBLISHER.legalName} — {PUBLISHER.address} — {PUBLISHER.email} — {PUBLISHER.phone}.
         Voir aussi les <Link href="/legal/mentions-legales" className="underline">mentions légales</Link>.
       </P>
     </>

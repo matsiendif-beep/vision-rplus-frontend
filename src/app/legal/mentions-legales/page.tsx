@@ -14,7 +14,7 @@ export default function MentionsLegalesPage() {
 
       <H2>Éditeur du site et du service</H2>
       <P>
-        <b>{PUBLISHER.name}</b>, {PUBLISHER.status.toLowerCase()} exploitant le service « Vision R+ »<br />
+        <b>{PUBLISHER.legalName}</b>, {PUBLISHER.status.toLowerCase()} ({PUBLISHER.regime}) exploitant le service « Vision R+ »<br />
         {siretLabel()}<br />
         Adresse : {PUBLISHER.address}<br />
         Téléphone : <a href={`tel:${PUBLISHER.phoneIntl}`} className="underline">{PUBLISHER.phone}</a><br />
