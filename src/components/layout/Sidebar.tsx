@@ -7,7 +7,7 @@ import {
   TrendingUp, Scale, Settings, LogOut,
   ChevronDown, Plus, Landmark,
   BarChart3, Package, FileText, Banknote, Receipt,
-  BookMarked, ListOrdered, ListTree, Crown,
+  BookMarked, ListOrdered, ListTree, Crown, Columns2,
 } from 'lucide-react';
 import { useAuthStore, useCompanyStore } from '@/lib/store';
 import { cn, SYSTEM_LABELS } from '@/lib/utils';
@@ -24,6 +24,7 @@ const NAV_ITEMS = [
   { href: '/balance',          label: 'Balance des comptes',  icon: ListOrdered,     group: 'compta' },
   { href: '/income-statement', label: 'Compte de résultat',   icon: TrendingUp,      group: 'compta' },
   { href: '/balance-sheet',    label: 'Bilan',                icon: Scale,           group: 'compta' },
+  { href: '/etats-comparatifs', label: 'États comparatifs N / N-1', icon: Columns2, group: 'compta' },
   { href: '/fixed-assets',     label: 'Immobilisations',      icon: Package,         group: 'compta' },
   // ── Analyse
   { href: '/analytics',        label: 'Analyse & KPIs',       icon: BarChart3,       group: 'analyse' },

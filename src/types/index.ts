@@ -277,3 +277,92 @@ export interface ApiError {
   timestamp:  string;
   path:       string;
 }
+
+// ── États comparatifs SYSCOHADA (N / N-1) et import de balance ──
+export interface StatementAccountLine {
+  code:  string;
+  label: string;
+  n:     number;
+  n1:    number | null;
+}
+
+export interface ActifAmounts { brut: number; amort: number; net: number }
+
+export interface SyscohadaActifLine {
+  ref: string; label: string; total: boolean;
+  n: ActifAmounts; n1: ActifAmounts | null;
+  comptes: StatementAccountLine[];
+}
+
+export interface SyscohadaAmountLine {
+  ref: string; label: string; total: boolean;
+  n: number; n1: number | null;
+  comptes: StatementAccountLine[];
+}
+
+export interface PairNN1 { n: number; n1: number | null }
+
+export interface SyscohadaBalanceSheet {
+  actif: SyscohadaActifLine[];
+  passif: SyscohadaAmountLine[];
+  total_actif: PairNN1;
+  total_passif: PairNN1;
+  is_balanced: boolean;
+  ecart: PairNN1;
+  non_classes: StatementAccountLine[];
+}
+
+export interface SyscohadaIncomeStatement {
+  lines: SyscohadaAmountLine[];
+  resultat_net: PairNN1;
+  chiffre_affaires: PairNN1;
+  non_classes: StatementAccountLine[];
+}
+
+export interface StatementPeriodInfo {
+  fiscal_year_id: string;
+  fiscal_year_label: string;
+  start_date: string;
+  end_date: string;
+}
+
+export interface StatementPeriodParams {
+  start_date?: string;
+  end_date?: string;
+  compare?: boolean;
+  compare_start_date?: string;
+  compare_end_date?: string;
+}
+
+/** Réponse des états du moteur comptable (période N, colonne N-1, postes SYSCOHADA). */
+export interface ComparativeStatement<TSimple, TSyscohada> {
+  period: StatementPeriodInfo;
+  previous: (TSimple & { period: StatementPeriodInfo }) | null;
+  previous_unavailable_reason: string | null;
+  system: AccountingSystem;
+  syscohada?: TSyscohada;
+  // Champs de l'état simplifié (N)
+  [key: string]: unknown;
+}
+
+export interface TrialBalanceImportReport {
+  imported: boolean;
+  dry_run: boolean;
+  reason: string | null;
+  fiscal_year_id: string;
+  entry_id: string | null;
+  reference: string;
+  date: string;
+  accounts_read: number;
+  lines: number;
+  total_debit: number;
+  total_credit: number;
+  ecart: number;
+  resultat: number;
+  amount_columns: string[];
+  created_accounts: { code: string; label: string; parent_code: string }[];
+  unrecognized: { code: string; label: string; debit: number; credit: number; solde: number }[];
+  replaced: { entry_id: string; date: string } | null;
+  other_entries: number;
+  warnings: string[];
+}

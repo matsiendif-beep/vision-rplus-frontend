@@ -11,6 +11,8 @@ import type {
   PaginatedEntries, JournalEntry,
   IncomeStatement, BalanceSheet, Dashboard,
   LoginForm, RegisterForm, CreateEntryForm,
+  ComparativeStatement, StatementPeriodParams,
+  SyscohadaBalanceSheet, SyscohadaIncomeStatement, TrialBalanceImportReport,
 } from '@/types';
 
 // ── Instance Axios ────────────────────────────────────────────
@@ -251,6 +253,37 @@ export const financialApi = {
   balanceSheet: (companyId: string, fiscalYearId: string) =>
     api.get<BalanceSheet>(`/companies/${companyId}/analytics/bilan`, { params: { fiscal_year_id: fiscalYearId } })
        .then((r) => r.data),
+};
+
+// ─────────────────────────────────────────────────────────────
+//  ÉTATS COMPARATIFS (période libre, colonne N-1, postes SYSCOHADA)
+//  et IMPORT D'UNE BALANCE DES COMPTES
+// ─────────────────────────────────────────────────────────────
+export const statementsApi = {
+  incomeStatement: (companyId: string, fiscalYearId: string, params: StatementPeriodParams = {}) =>
+    api.get<ComparativeStatement<Record<string, unknown>, SyscohadaIncomeStatement>>(
+      `/companies/${companyId}/fiscal-years/${fiscalYearId}/income-statement`, { params },
+    ).then((r) => r.data),
+
+  balanceSheet: (companyId: string, fiscalYearId: string, params: StatementPeriodParams = {}) =>
+    api.get<ComparativeStatement<Record<string, unknown>, SyscohadaBalanceSheet>>(
+      `/companies/${companyId}/fiscal-years/${fiscalYearId}/balance-sheet`, { params },
+    ).then((r) => r.data),
+
+  importTrialBalance: (
+    companyId: string, fiscalYearId: string, file: File,
+    opts: { date?: string; dry_run?: boolean } = {},
+  ) => {
+    const form = new FormData();
+    form.append('file', file);
+    if (opts.date) form.append('date', opts.date);
+    if (opts.dry_run) form.append('dry_run', 'true');
+    return api.post<TrialBalanceImportReport>(
+      `/companies/${companyId}/fiscal-years/${fiscalYearId}/trial-balance/import`,
+      form,
+      { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 120_000 },
+    ).then((r) => r.data);
+  },
 };
 
 // ─────────────────────────────────────────────────────────────
