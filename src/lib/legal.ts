@@ -47,4 +47,14 @@ export const PLANS = {
   dataExportDays: 90,
 };
 
+// Phase de lancement : les paiements ne sont pas encore ouverts. Les prix sont
+// masqués sur le site et dans l'application, et chaque compte Gratuit a les
+// limites de la formule Pro jusqu'à la date de fin (même date côté serveur :
+// DEFAULT_FOUNDER_ACCESS_UNTIL dans common/plan/plan-limits.service.ts).
+// Passer founderAccess à false réaffiche les prix et les boutons de paiement.
+export const LAUNCH = {
+  founderAccess: new Date() < new Date('2027-04-01T00:00:00Z'),
+  untilLabel:    '31 mars 2027',
+};
+
 export const fcfa = (n: number) => `${n.toLocaleString('fr-FR')} FCFA`;

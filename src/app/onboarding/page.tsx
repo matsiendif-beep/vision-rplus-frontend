@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import { companiesApi, extractApiError } from '@/lib/api/client';
 import { useAuthStore, useCompanyStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
+import { LAUNCH } from '@/lib/legal';
 import type { AccountingSystem, Company, Currency } from '@/types';
 
 const STEPS = ['Bienvenue', 'Référentiel', 'Entreprise', 'Démo', 'Premiers pas'];
@@ -297,7 +298,7 @@ export default function OnboardingPage() {
           <div>
             <h2 className="text-xl font-bold text-brand-navy mb-1">Tout est prêt ! Par quoi commencer ?</h2>
             <p className="text-slate-500 text-sm mb-6">Choisissez une action. Vous retrouverez tout dans le menu latéral.</p>
-            {user?.plan === 'free' && (
+            {user?.plan === 'free' && !LAUNCH.founderAccess && (
               <p className="text-xs text-slate-500 bg-slate-50 rounded-xl p-3 mb-4">
                 Plan Gratuit : toutes les fonctions, 10 écritures par mois. Pour importer un journal complet,
                 le plan Pro offre des écritures illimitées (14 jours d&apos;essai gratuit) —{' '}

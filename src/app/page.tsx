@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
+import { LAUNCH } from '@/lib/legal';
 
 // ── Icônes SVG inline ─────────────────────────────────────────
 const Icon = {
@@ -118,6 +119,46 @@ const plans: {
   },
 ];
 
+// Offre de lancement (LAUNCH.founderAccess) : aucun prix affiché.
+const launchPlans: typeof plans = [
+  {
+    name: 'Entreprises',
+    price: '', fcfa: '',
+    desc: 'PME, commerçants, indépendants',
+    color: 'border-brand-orange',
+    badge: 'Accès fondateur',
+    features: [
+      'Jusqu\'à 3 entreprises',
+      'Écritures illimitées',
+      'Journal, grand livre, balance, bilan et compte de résultat',
+      'États comparatifs N / N-1 et analyse financière',
+      'Fiscalité & DSF, immobilisations, banque',
+      'Import de balance (Sage, Excel, CSV) et exports PDF / Excel',
+      'OHADA ou PCG France',
+    ],
+    cta: 'Créer mon compte gratuitement',
+    href: '/auth/register',
+    primary: true,
+  },
+  {
+    name: 'Cabinets comptables',
+    price: '', fcfa: '',
+    desc: 'Experts-comptables et fiduciaires',
+    color: 'border-brand-navy',
+    badge: '10 places partenaires',
+    features: [
+      'Jusqu\'à 10 dossiers clients',
+      'Toutes les fonctions de l\'offre Entreprises',
+      'Multi-utilisateurs & rôles',
+      'Accompagnement personnalisé à la prise en main',
+      'Conditions préférentielles à l\'ouverture des abonnements',
+    ],
+    cta: 'Devenir cabinet partenaire',
+    href: 'mailto:contact@visionrplus.com?subject=Cabinet%20partenaire%20Vision%20R%2B',
+    primary: false,
+  },
+];
+
 const countries = ['Congo', 'Cameroun', 'Côte d\'Ivoire', 'Sénégal', 'Gabon', 'Mali', 'Burkina Faso', 'Togo', 'Bénin', 'Tchad', 'RCA', 'Guinée', 'Niger', 'Guinée Équatoriale', 'Comores', 'Madagascar', 'France'];
 
 export default function LandingPage() {
@@ -139,7 +180,7 @@ export default function LandingPage() {
             <a href="#demo" className="text-sm text-gray-600 hover:text-brand-navy transition-colors">Démo</a>
             <a href="#features" className="text-sm text-gray-600 hover:text-brand-navy transition-colors">Fonctionnalités</a>
             <a href="#systems" className="text-sm text-gray-600 hover:text-brand-navy transition-colors">OHADA & PCG</a>
-            <a href="#pricing" className="text-sm text-gray-600 hover:text-brand-navy transition-colors">Tarifs</a>
+            <a href="#pricing" className="text-sm text-gray-600 hover:text-brand-navy transition-colors">{LAUNCH.founderAccess ? 'Offre de lancement' : 'Tarifs'}</a>
             <Link href="/guide" className="text-sm text-gray-600 hover:text-brand-navy transition-colors">Guide</Link>
           </div>
 
@@ -164,7 +205,7 @@ export default function LandingPage() {
             <a href="#demo" onClick={() => setMenuOpen(false)} className="text-sm text-gray-600">Démo</a>
             <a href="#features" onClick={() => setMenuOpen(false)} className="text-sm text-gray-600">Fonctionnalités</a>
             <a href="#systems" onClick={() => setMenuOpen(false)} className="text-sm text-gray-600">OHADA & PCG</a>
-            <a href="#pricing" onClick={() => setMenuOpen(false)} className="text-sm text-gray-600">Tarifs</a>
+            <a href="#pricing" onClick={() => setMenuOpen(false)} className="text-sm text-gray-600">{LAUNCH.founderAccess ? 'Offre de lancement' : 'Tarifs'}</a>
             <Link href="/auth/login" className="text-sm font-medium text-brand-navy">Connexion</Link>
             <Link href="/auth/register" className="bg-brand-orange text-white text-sm font-semibold px-5 py-3 rounded-xl text-center">
               Essai gratuit →
@@ -348,12 +389,21 @@ export default function LandingPage() {
       <section id="pricing" className="py-24 px-4 sm:px-6 bg-white">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-brand-navy mb-4">Tarifs simples et transparents</h2>
-            <p className="text-gray-500 text-lg">Commencez gratuitement. Passez au Pro quand vous êtes prêt.</p>
+            {LAUNCH.founderAccess ? (
+              <>
+                <h2 className="text-3xl sm:text-4xl font-bold text-brand-navy mb-4">Offre de lancement : accès fondateur</h2>
+                <p className="text-gray-500 text-lg">Vision R+ est gratuit jusqu&apos;au {LAUNCH.untilLabel}, sans carte bancaire. Les premiers inscrits garderont des conditions privilégiées.</p>
+              </>
+            ) : (
+              <>
+                <h2 className="text-3xl sm:text-4xl font-bold text-brand-navy mb-4">Tarifs simples et transparents</h2>
+                <p className="text-gray-500 text-lg">Commencez gratuitement. Passez au Pro quand vous êtes prêt.</p>
+              </>
+            )}
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 items-stretch">
-            {plans.map((plan) => (
+          <div className={`grid gap-8 items-stretch ${LAUNCH.founderAccess ? 'md:grid-cols-2 max-w-4xl mx-auto' : 'md:grid-cols-3'}`}>
+            {(LAUNCH.founderAccess ? launchPlans : plans).map((plan) => (
               <div key={plan.name} className={`relative bg-white rounded-3xl border-2 p-8 flex flex-col ${plan.color} ${plan.primary ? 'shadow-card-hover scale-105' : ''}`}>
                 {plan.badge && (
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-brand-orange text-white text-xs font-bold px-4 py-1.5 rounded-full">
@@ -363,11 +413,17 @@ export default function LandingPage() {
                 <div className="mb-6">
                   <div className="font-bold text-brand-navy text-xl mb-1">{plan.name}</div>
                   <div className="text-gray-400 text-sm mb-4">{plan.desc}</div>
-                  <div className="flex items-end gap-1">
-                    <span className="text-4xl font-bold text-brand-navy">{plan.price}€</span>
-                    <span className="text-gray-400 mb-1">/mois</span>
-                  </div>
-                  {plan.fcfa && <div className="text-gray-400 text-sm mt-1">ou {plan.fcfa}/mois en Mobile Money</div>}
+                  {LAUNCH.founderAccess ? (
+                    <div className="text-2xl font-bold text-brand-navy">Gratuit jusqu&apos;au {LAUNCH.untilLabel}</div>
+                  ) : (
+                    <>
+                      <div className="flex items-end gap-1">
+                        <span className="text-4xl font-bold text-brand-navy">{plan.price}€</span>
+                        <span className="text-gray-400 mb-1">/mois</span>
+                      </div>
+                      {plan.fcfa && <div className="text-gray-400 text-sm mt-1">ou {plan.fcfa}/mois en Mobile Money</div>}
+                    </>
+                  )}
                 </div>
 
                 <ul className="space-y-3 mb-8 flex-1">
@@ -437,7 +493,7 @@ export default function LandingPage() {
             <div>
               <div className="font-semibold text-brand-navy text-sm mb-4">Produit</div>
               <ul className="space-y-2">
-                {['Fonctionnalités', 'Tarifs', 'OHADA', 'PCG France'].map(l => (
+                {['Fonctionnalités', LAUNCH.founderAccess ? 'Offre de lancement' : 'Tarifs', 'OHADA', 'PCG France'].map(l => (
                   <li key={l}><a href="#" className="text-gray-400 text-sm hover:text-brand-orange transition-colors">{l}</a></li>
                 ))}
               </ul>

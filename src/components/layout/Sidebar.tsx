@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore, useCompanyStore } from '@/lib/store';
 import { cn, SYSTEM_LABELS } from '@/lib/utils';
+import { LAUNCH } from '@/lib/legal';
 import type { Company } from '@/types';
 
 const NAV_ITEMS = [
@@ -32,7 +33,7 @@ const NAV_ITEMS = [
   { href: '/bank',             label: 'Banque',               icon: Banknote,        group: 'analyse' },
   // ── Documents & Paramètres
   { href: '/documents',        label: 'Documents',            icon: FileText,        group: 'outils' },
-  { href: '/abonnement',       label: 'Abonnement',           icon: Crown,           group: 'outils' },
+  { href: '/abonnement',       label: LAUNCH.founderAccess ? 'Accès fondateur' : 'Abonnement',           icon: Crown,           group: 'outils' },
   { href: '/settings',         label: 'Paramètres',           icon: Settings,        group: 'outils' },
 ];
 

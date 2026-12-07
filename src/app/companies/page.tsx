@@ -13,6 +13,7 @@ import { companiesApi, extractApiError } from '@/lib/api/client';
 import { useCompanies }     from '@/lib/hooks';
 import { useCompanyStore, useAuthStore }  from '@/lib/store';
 import { cn, formatDate, SYSTEM_LABELS } from '@/lib/utils';
+import { LAUNCH } from '@/lib/legal';
 import type { Company, AccountingSystem, Currency } from '@/types';
 
 // Doit rester identique au backend (common/plan/plan-limits.service.ts) et aux CGV
@@ -108,7 +109,8 @@ export default function CompaniesPage() {
   };
 
   const plan      = user?.plan ?? 'free';
-  const limit     = PLAN_LIMITS[plan] ?? 1;
+  // Accès fondateur : la formule Gratuit a les limites Pro (comme le serveur)
+  const limit     = PLAN_LIMITS[plan === 'free' && LAUNCH.founderAccess ? 'pro' : plan] ?? 1;
   // L'entreprise de démonstration ne compte pas dans la limite du plan
   const ownedCount = data?.owned?.filter((c) => !c.is_demo).length ?? 0;
   const canCreate = ownedCount < limit;
@@ -188,7 +190,7 @@ export default function CompaniesPage() {
           subtitle={
             limit === Infinity
               ? 'Gérez vos dossiers comptables'
-              : `${ownedCount} / ${limit} entreprise${limit > 1 ? 's' : ''} — Plan ${PLAN_LABELS[plan]}`
+              : `${ownedCount} / ${limit} entreprise${limit > 1 ? 's' : ''} — ${plan === 'free' && LAUNCH.founderAccess ? 'Accès fondateur' : 'Plan ' + PLAN_LABELS[plan]}`
           }
           actions={
             <div className="flex items-center gap-2">

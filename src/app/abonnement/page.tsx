@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 import Header from '@/components/layout/Header';
 import { Spinner, ErrorMessage } from '@/components/ui';
 import { billingApi, extractApiError, type PaidPlan, type SubscriptionInfo } from '@/lib/api/client';
-import { PLANS, fcfa } from '@/lib/legal';
+import { PLANS, LAUNCH, fcfa } from '@/lib/legal';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/lib/store';
 
@@ -89,6 +89,41 @@ export default function AbonnementPage() {
     if (!confirm(msg)) return;
     go(`change-${plan}`, async () => { await billingApi.changePlan(plan); toast.success(`Formule ${planName(plan)} activée`); });
   };
+
+  // Phase de lancement : pas de prix ni de paiement pour les comptes non abonnés
+  const subscribed = info?.currentPlan === 'pro' || info?.currentPlan === 'cabinet';
+  if (LAUNCH.founderAccess && !subscribed) {
+    return (
+      <div className="flex flex-col">
+        <Header title="Accès fondateur" />
+        <div className="p-6 max-w-3xl space-y-6">
+          <div className="card p-6 border-2 border-brand-orange">
+            <div className="flex items-center gap-2 text-brand-orange font-semibold mb-2"><Crown className="w-5 h-5" /> Accès fondateur</div>
+            <h2 className="text-2xl font-bold text-brand-navy mb-2">Vision R+ est gratuit jusqu&apos;au {LAUNCH.untilLabel}</h2>
+            <p className="text-slate-500">
+              Merci de faire partie des premiers utilisateurs. Pendant la phase de lancement, votre compte dispose de
+              toutes les fonctions, sans carte bancaire ni paiement.
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-semibold text-brand-navy mb-3">Inclus dans votre accès</h3>
+            <ul className="space-y-2 text-sm text-slate-600">
+              {['Jusqu\'à 3 entreprises', 'Écritures illimitées', 'Bilan, compte de résultat, états comparatifs et analyse financière',
+                'Import de balance et exports PDF / Excel', 'Fiscalité, immobilisations et banque'].map((f) => (
+                <li key={f} className="flex items-center gap-2"><Check className="w-4 h-4 text-brand-orange" /> {f}</li>
+              ))}
+            </ul>
+          </div>
+          <p className="text-sm text-slate-500">
+            Avant la fin de cette période, nous vous écrirons pour vous présenter les formules et les conditions réservées
+            aux premiers utilisateurs. Rien ne sera prélevé sans votre accord. Vous êtes un cabinet comptable ou avez
+            besoin de plus d&apos;entreprises ? Écrivez à{' '}
+            <a href="mailto:contact@visionrplus.com" className="text-brand-orange hover:underline">contact@visionrplus.com</a>.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (error && !info) {
     return (<div className="flex flex-col"><Header title="Abonnement" /><div className="p-6"><ErrorMessage message={error} /></div></div>);
