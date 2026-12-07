@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import {
   Plus, Receipt, FileText, CheckCircle2,
-  Send, Loader2, X, AlertTriangle, Printer,
+  Send, Loader2, X, AlertTriangle, Printer, Download,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import Header  from '@/components/layout/Header';
@@ -60,6 +60,23 @@ export default function TaxPage() {
     finally { setDsfLoading(false); }
   };
 
+  const [xlsxLoading, setXlsxLoading] = useState(false);
+  const downloadDsfExcel = async () => {
+    if (!activeCompany || !activeFiscalYear) return;
+    setXlsxLoading(true);
+    try {
+      const blob = await taxApi.downloadDsfExcel(activeCompany.id, activeFiscalYear.id);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `DSF_${activeCompany.name.replace(/[^\w-]+/g, '_')}_${activeFiscalYear.label.replace(/\s+/g, '_')}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('DSF téléchargée : vérifiez l\'onglet « Contrôles » avant dépôt');
+    } catch (e) { toast.error(extractApiError(e)); }
+    finally { setXlsxLoading(false); }
+  };
+
   const handleValidate = async (id: string) => {
     try {
       await taxApi.validate(activeCompany!.id, id);
@@ -93,6 +110,17 @@ export default function TaxPage() {
                 {dsfLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
                 Générer DSF
               </button>
+              {activeCompany.accounting_system === 'ohada' && (
+                <button
+                  onClick={downloadDsfExcel}
+                  disabled={xlsxLoading}
+                  className="btn-primary text-xs"
+                  title="Bilan, compte de résultat et contrôles au format de la liasse SYSCOHADA (N et N-1)"
+                >
+                  {xlsxLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                  DSF Excel (SYSCOHADA)
+                </button>
+              )}
               <a
                 href="/dsf-print"
                 target="_blank"

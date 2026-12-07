@@ -378,6 +378,11 @@ export const taxApi = {
   generateDsf: (companyId: string, fiscalYearId: string) =>
     api.post(`/companies/${companyId}/dsf/generate`, { fiscal_year_id: fiscalYearId })
        .then(r => r.data),
+
+  /** DSF SYSCOHADA au format de la liasse (Excel : bilan, compte de résultat, contrôles) */
+  downloadDsfExcel: (companyId: string, fiscalYearId: string) =>
+    api.get(`/companies/${companyId}/fiscal-years/${fiscalYearId}/dsf.xlsx`, { responseType: 'blob' })
+       .then(r => r.data as Blob),
 };
 
 // ─────────────────────────────────────────────────────────────
