@@ -72,6 +72,14 @@ export const authApi = {
   closeAccount: (password: string, confirmation: string) =>
     api.post<{ closed_at: string; deletion_on: string }>('/auth/close-account', { password, confirmation }).then((r) => r.data),
 
+  /** Envoie un lien de réinitialisation (réponse identique que le compte existe ou non) */
+  forgotPassword: (email: string) =>
+    api.post<{ message: string }>('/auth/forgot-password', { email }).then((r) => r.data),
+
+  /** Nouveau mot de passe à partir du lien reçu par email */
+  resetPassword: (token: string, newPassword: string) =>
+    api.post<{ message: string }>('/auth/reset-password', { token, new_password: newPassword }).then((r) => r.data),
+
   changePassword: (currentPassword: string, newPassword: string) =>
     api.patch<{ message: string }>('/auth/change-password', {
       current_password: currentPassword,

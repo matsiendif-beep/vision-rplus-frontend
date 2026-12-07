@@ -103,6 +103,11 @@ export default function LoginPage() {
               {errors.password && (
                 <p className="text-red-500 text-xs mt-1">{errors.password.message}</p>
               )}
+              <div className="text-right mt-1.5">
+                <a href="/auth/forgot-password" className="text-xs text-brand-orange hover:underline">
+                  Mot de passe oublié ?
+                </a>
+              </div>
             </div>
 
             {/* Submit */}
