@@ -373,19 +373,25 @@ function AccountClosure() {
   const [password, setPassword]   = useState('');
   const [confirm, setConfirm]     = useState('');
   const [closing, setClosing]     = useState(false);
-  const [exporting, setExporting] = useState<'' | 'csv' | 'fec'>('');
+  const [exporting, setExporting] = useState<'' | 'csv' | 'fec' | 'all'>('');
 
-  const download = async (kind: 'csv' | 'fec') => {
-    if (!activeCompany || !activeFiscalYear) { toast.error('Sélectionnez une entreprise et un exercice'); return; }
+  const download = async (kind: 'csv' | 'fec' | 'all') => {
+    if (!activeCompany) { toast.error('Sélectionnez une entreprise'); return; }
+    if (kind !== 'all' && !activeFiscalYear) { toast.error('Sélectionnez un exercice'); return; }
     setExporting(kind);
     try {
-      const blob = kind === 'csv'
-        ? await journalApi.exportCsv(activeCompany.id, activeFiscalYear.id)
-        : await analyticsApi.exportFec(activeCompany.id, activeFiscalYear.id);
+      const blob = kind === 'all'
+        ? await companiesApi.exportAll(activeCompany.id)
+        : kind === 'csv'
+          ? await journalApi.exportCsv(activeCompany.id, activeFiscalYear!.id)
+          : await analyticsApi.exportFec(activeCompany.id, activeFiscalYear!.id);
       const url = URL.createObjectURL(blob as Blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${activeCompany.name.replace(/[^\w-]+/g, '_')}_${activeFiscalYear.label.replace(/\s+/g, '_')}.${kind === 'csv' ? 'csv' : 'txt'}`;
+      const base = activeCompany.name.replace(/[^\w-]+/g, '_');
+      a.download = kind === 'all'
+        ? `${base}_toutes_donnees_${new Date().toISOString().slice(0, 10)}.xlsx`
+        : `${base}_${activeFiscalYear!.label.replace(/\s+/g, '_')}.${kind === 'csv' ? 'csv' : 'txt'}`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
@@ -414,8 +420,15 @@ function AccountClosure() {
         <CardHeader title="Exporter mes données" subtitle="Avant de partir, gardez une copie de votre comptabilité" />
         <div className="p-5 space-y-3">
           <p className="text-sm text-slate-500">
-            Export de l&apos;exercice sélectionné ({activeCompany?.name ?? 'aucune entreprise'} — {activeFiscalYear?.label ?? 'aucun exercice'}).
-            Répétez pour chaque entreprise et chaque exercice. Vous restez tenu de conserver vos pièces comptables 10 ans.
+            Vos données vous appartiennent. L&apos;export complet réunit, pour {activeCompany?.name ?? 'l\'entreprise sélectionnée'}, tous les exercices
+            dans un seul fichier Excel : écritures, plan comptable, tiers, immobilisations, amortissements, banque et budgets.
+            Répétez pour chaque entreprise. Vous restez tenu de conserver vos pièces comptables 10 ans.
+          </p>
+          <button onClick={() => download('all')} disabled={!!exporting} className="btn-primary">
+            {exporting === 'all' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} Toutes les données du dossier (Excel)
+          </button>
+          <p className="text-xs text-slate-400 pt-1">
+            Exercice sélectionné seulement ({activeFiscalYear?.label ?? 'aucun exercice'}) :
           </p>
           <div className="flex flex-wrap gap-3">
             <button onClick={() => download('csv')} disabled={!!exporting} className="btn-secondary">

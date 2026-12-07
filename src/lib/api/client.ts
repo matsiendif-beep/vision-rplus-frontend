@@ -122,6 +122,10 @@ export const companiesApi = {
   get: (id: string) =>
     api.get<Company>(`/companies/${id}`).then((r) => r.data),
 
+  /** Toutes les données du dossier, tous exercices (classeur Excel) */
+  exportAll: (id: string) =>
+    api.get(`/companies/${id}/export-all`, { responseType: 'blob' }).then((r) => r.data as Blob),
+
   create: (data: Partial<Company>) =>
     api.post<Company>('/companies', data).then((r) => r.data),
 
