@@ -9,6 +9,8 @@ import { Card, Spinner, ErrorMessage, Badge } from '@/components/ui';
 import { analyticsApi, extractApiError } from '@/lib/api/client';
 import { useCompanyStore } from '@/lib/store';
 import { formatAmount, cn } from '@/lib/utils';
+import ExportMenu from '@/components/export/ExportMenu';
+import { analyticsDocument, fiscalYearPeriod } from '@/lib/export/documents';
 
 export default function AnalyticsPage() {
   const { activeCompany, activeFiscalYear } = useCompanyStore();
@@ -45,6 +47,12 @@ export default function AnalyticsPage() {
       <Header
         title="Analyse financière & KPIs"
         subtitle={activeFiscalYear?.label ?? '—'}
+        actions={data && !loading && (
+          <ExportMenu build={() => analyticsDocument(data, {
+            company: activeCompany.name, currency: activeCompany.currency,
+            period: fiscalYearPeriod(activeFiscalYear),
+          })} />
+        )}
       />
 
       <div className="flex-1 p-6 space-y-6 animate-fade-in">

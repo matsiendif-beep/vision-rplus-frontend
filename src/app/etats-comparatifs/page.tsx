@@ -8,6 +8,12 @@ import { Card, Spinner, ErrorMessage } from '@/components/ui';
 import { companiesApi, statementsApi, extractApiError } from '@/lib/api/client';
 import { useCompanyStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
+import ExportMenu from '@/components/export/ExportMenu';
+import type { ExportDocument } from '@/lib/export';
+import {
+  simpleBalanceSheetDocument, simpleIncomeStatementDocument,
+  syscohadaBalanceSheetDocument, syscohadaIncomeStatementDocument,
+} from '@/lib/export/documents';
 import type {
   ActifAmounts, ComparativeStatement, FiscalYear, StatementAccountLine, StatementPeriodInfo,
   SyscohadaActifLine, SyscohadaAmountLine, SyscohadaBalanceSheet, SyscohadaIncomeStatement,
@@ -133,6 +139,33 @@ export default function EtatsComparatifsPage() {
   const previous = tab === 'bilan' ? bilan?.previous?.period : cr?.previous?.period;
   const reason   = tab === 'bilan' ? bilan?.previous_unavailable_reason : cr?.previous_unavailable_reason;
 
+  // Export du document de l'onglet affiché (PDF ou Excel)
+  const buildExport = ({ detail }: { detail: boolean }): ExportDocument | null => {
+    if (!bilan || !cr) return null;
+    const company = { company: activeCompany.name, currency: activeCompany.currency };
+    if (tab === 'bilan') {
+      const p = bilan.period, q = bilan.previous?.period;
+      const meta = {
+        ...company,
+        period: `${p.fiscal_year_label} - bilan au ${fr(p.end_date)}${q ? ` (comparé au ${fr(q.end_date)})` : ''}`,
+        nLabel: fr(p.end_date), n1Label: q ? fr(q.end_date) : undefined,
+      };
+      return isOhada && bilan.syscohada
+        ? syscohadaBalanceSheetDocument(bilan.syscohada, meta, !!bilan.previous, detail)
+        : simpleBalanceSheetDocument(bilan as never, (bilan.previous ?? null) as never, meta);
+    }
+    const p = cr.period, q = cr.previous?.period;
+    const span = (x: StatementPeriodInfo) => `${fr(x.start_date)} - ${fr(x.end_date)}`;
+    const meta = {
+      ...company,
+      period: `${p.fiscal_year_label} - du ${fr(p.start_date)} au ${fr(p.end_date)}${q ? ` (comparé au ${fr(q.start_date)} - ${fr(q.end_date)})` : ''}`,
+      nLabel: span(p), n1Label: q ? span(q) : undefined,
+    };
+    return isOhada && cr.syscohada
+      ? syscohadaIncomeStatementDocument(cr.syscohada, meta, !!cr.previous, detail)
+      : simpleIncomeStatementDocument(cr as never, (cr.previous ?? null) as never, meta);
+  };
+
   return (
     <div className="flex-1 min-w-0 flex flex-col">
       <Header
@@ -143,6 +176,12 @@ export default function EtatsComparatifsPage() {
             <button className="btn-secondary text-xs" onClick={() => setShowImport((v) => !v)}>
               <Upload className="w-3.5 h-3.5" /> Importer une balance
             </button>
+            <ExportMenu
+              build={buildExport}
+              disabled={!bilan || !cr}
+              detailOption={isOhada}
+              label={tab === 'bilan' ? 'Exporter le bilan' : 'Exporter le compte de résultat'}
+            />
             <button className="btn-secondary text-xs" onClick={() => window.print()} disabled={!bilan}>
               <Printer className="w-3.5 h-3.5" /> Imprimer
             </button>

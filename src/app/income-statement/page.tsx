@@ -1,5 +1,7 @@
 'use client';
-import { TrendingUp, TrendingDown, Minus, Download } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import ExportMenu from '@/components/export/ExportMenu';
+import { simpleIncomeStatementDocument, fiscalYearPeriod } from '@/lib/export/documents';
 import Header  from '@/components/layout/Header';
 import { Card, CardHeader, Spinner, ErrorMessage, Badge } from '@/components/ui';
 import { useIncomeStatement } from '@/lib/hooks';
@@ -33,9 +35,10 @@ export default function IncomeStatementPage() {
           subtitle={activeFiscalYear?.label ?? '—'}
           actions={
             data && (
-              <button className="btn-secondary text-xs">
-                <Download className="w-3.5 h-3.5" /> Exporter PDF
-              </button>
+              <ExportMenu build={() => simpleIncomeStatementDocument(data, null, {
+                company: activeCompany.name, currency: activeCompany.currency,
+                period: fiscalYearPeriod(activeFiscalYear),
+              })} />
             )
           }
         />

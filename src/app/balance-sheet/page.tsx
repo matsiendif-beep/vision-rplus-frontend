@@ -1,5 +1,7 @@
 'use client';
-import { Scale, CheckCircle2, AlertTriangle, Download } from 'lucide-react';
+import { Scale, CheckCircle2, AlertTriangle } from 'lucide-react';
+import ExportMenu from '@/components/export/ExportMenu';
+import { simpleBalanceSheetDocument, fiscalYearPeriod } from '@/lib/export/documents';
 import Header  from '@/components/layout/Header';
 import { Card, CardHeader, Spinner, ErrorMessage } from '@/components/ui';
 import { useBalanceSheet }  from '@/lib/hooks';
@@ -33,9 +35,10 @@ export default function BalanceSheetPage() {
           subtitle={activeFiscalYear?.label ?? '—'}
           actions={
             data && (
-              <button className="btn-secondary text-xs">
-                <Download className="w-3.5 h-3.5" /> Exporter PDF
-              </button>
+              <ExportMenu build={() => simpleBalanceSheetDocument(data, null, {
+                company: activeCompany.name, currency: activeCompany.currency,
+                period: `${fiscalYearPeriod(activeFiscalYear)} (bilan au ${activeFiscalYear.end_date.slice(0, 10).split('-').reverse().join('/')})`,
+              })} />
             )
           }
         />
