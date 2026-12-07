@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { ChevronDown, Calendar, Menu } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronDown, Calendar, Menu, Plus } from 'lucide-react';
 import NotificationBell from './NotificationBell';
 import { useCompanyStore } from '@/lib/store';
 import { cn, formatDate }  from '@/lib/utils';
@@ -55,15 +56,13 @@ export default function Header({ title, subtitle, actions }: HeaderProps) {
             >
               <Calendar className="w-3.5 h-3.5 text-brand-orange" />
               <span>{activeFiscalYear.label}</span>
-              {fiscalYears.length > 1 && (
-                <ChevronDown className={cn(
-                  'w-3.5 h-3.5 text-slate-400 transition-transform duration-150',
-                  showFYPicker && 'rotate-180',
-                )} />
-              )}
+              <ChevronDown className={cn(
+                'w-3.5 h-3.5 text-slate-400 transition-transform duration-150',
+                showFYPicker && 'rotate-180',
+              )} />
             </button>
 
-            {showFYPicker && fiscalYears.length > 1 && (
+            {showFYPicker && (
               <div className="absolute right-0 top-full mt-1 bg-white rounded-xl
                               border border-slate-100 shadow-card-hover overflow-hidden z-50 min-w-48">
                 {fiscalYears.map((fy: FiscalYear) => (
@@ -84,6 +83,14 @@ export default function Header({ title, subtitle, actions }: HeaderProps) {
                     )}
                   </button>
                 ))}
+                <Link
+                  href="/companies?nouvel_exercice=1"
+                  onClick={() => setShowFYPicker(false)}
+                  className="w-full flex items-center gap-2 px-4 py-2.5 text-sm border-t border-slate-100
+                             text-brand-orange hover:bg-surface-secondary transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Créer un exercice
+                </Link>
               </div>
             )}
           </div>

@@ -90,7 +90,18 @@ export const useCompanyStore = create<CompanyState>()(
           } else {
             set({ activeCompany: null, activeFiscalYear: null });
           }
+          return;
         }
+        // Données à jour (nouvel exercice créé, exercice clôturé…)
+        const fresh = companies.find((c) => c.id === current.id)!;
+        const fyId  = useCompanyStore.getState().activeFiscalYear?.id;
+        const years = fresh.fiscal_years;
+        if (!years) { set({ activeCompany: { ...current, ...fresh } }); return; }
+        set({
+          activeCompany:    fresh,
+          activeFiscalYear: years.find((fy) => fy.id === fyId)
+            ?? years.find((fy) => !fy.is_closed) ?? years[0] ?? null,
+        });
       },
 
       clear: () => set({ activeCompany: null, activeFiscalYear: null, companies: [] }),

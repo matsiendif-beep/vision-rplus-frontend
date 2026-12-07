@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm }   from 'react-hook-form';
 import {
@@ -45,7 +45,7 @@ interface CreateForm {
 export default function CompaniesPage() {
   const router                    = useRouter();
   const { data, loading, error, refetch } = useCompanies();
-  const { setActiveCompany, activeCompany } = useCompanyStore();
+  const { setActiveCompany, activeCompany, setActiveFiscalYear } = useCompanyStore();
   const { user }                  = useAuthStore();
   const [showModal, setShowModal] = useState(false);
   const [saving, setSaving]       = useState(false);
@@ -57,13 +57,47 @@ export default function CompaniesPage() {
   const [fyEnd, setFyEnd]         = useState(`${new Date().getFullYear()}-12-31`);
   const [fyLoading, setFyLoading] = useState(false);
 
+  // Propose la première année civile libre : l'année en cours, sinon les
+  // années précédentes (pour reprendre l'historique, ex. 2025 quand 2026 existe)
+  const openFiscalYearModal = (company: Company) => {
+    const years = company.fiscal_years ?? [];
+    const taken = (y: number) => years.some((fy) =>
+      String(fy.start_date).slice(0, 10) <= `${y}-12-31` && String(fy.end_date).slice(0, 10) >= `${y}-01-01`);
+    let y = new Date().getFullYear();
+    for (let k = 0; k < 10 && taken(y); k++) y--;
+    if (taken(y)) y = new Date().getFullYear();
+    setFyCompany(company);
+    setFyLabel(`Exercice ${y}`);
+    setFyStart(`${y}-01-01`);
+    setFyEnd(`${y}-12-31`);
+  };
+
+  // Lien « Créer un exercice » du sélecteur d'exercice : ouvre la fenêtre pour l'entreprise active
+  useEffect(() => {
+    if (!data || !activeCompany) return;
+    if (!new URLSearchParams(window.location.search).has('nouvel_exercice')) return;
+    window.history.replaceState(null, '', '/companies');
+    const company = [...data.owned, ...data.shared].find((c) => c.id === activeCompany.id);
+    if (company) openFiscalYearModal(company);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
+  // Le libellé suit l'année de début tant qu'il a la forme « Exercice AAAA »
+  const changeFyStart = (value: string) => {
+    setFyStart(value);
+    if (/^Exercice d{4}$/.test(fyLabel) && /^d{4}/.test(value)) setFyLabel(`Exercice ${value.slice(0, 4)}`);
+  };
+
   const handleCreateFiscalYear = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fyCompany) return;
     setFyLoading(true);
     try {
-      await companiesApi.createFiscalYear(fyCompany.id, { label: fyLabel, start_date: fyStart, end_date: fyEnd });
-      toast.success('Exercice fiscal créé');
+      const created = await companiesApi.createFiscalYear(fyCompany.id, { label: fyLabel, start_date: fyStart, end_date: fyEnd });
+      toast.success(`${fyLabel} créé`);
+      // Recharger les entreprises : le sélecteur d'exercice propose aussitôt le nouvel exercice
+      await refetch();
+      if (activeCompany?.id === fyCompany.id && created?.id) setActiveFiscalYear(created);
       setFyCompany(null);
       setFyLabel('');
     } catch (err) {
@@ -213,13 +247,7 @@ export default function CompaniesPage() {
                     router.push('/dashboard');
                   }}
                   onDelete={() => setConfirmDelete(company)}
-                  onAddFiscalYear={() => {
-                    setFyCompany(company);
-                    const y = new Date().getFullYear();
-                    setFyLabel(`Exercice ${y}`);
-                    setFyStart(`${y}-01-01`);
-                    setFyEnd(`${y}-12-31`);
-                  }}
+                  onAddFiscalYear={() => openFiscalYearModal(company)}
                 />
               ))}
             </div>
@@ -292,7 +320,7 @@ export default function CompaniesPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="label">Début</label>
-                  <input type="date" className="input" value={fyStart} onChange={e => setFyStart(e.target.value)} required />
+                  <input type="date" className="input" value={fyStart} onChange={e => changeFyStart(e.target.value)} required />
                 </div>
                 <div>
                   <label className="label">Fin</label>
