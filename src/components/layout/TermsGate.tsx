@@ -13,7 +13,7 @@ import { useAuthStore } from '@/lib/store';
 import { LEGAL_VERSION, LEGAL_VERSION_LABEL } from '@/lib/legal';
 
 export default function TermsGate() {
-  const { isAuthenticated, logout } = useAuthStore();
+  const { isAuthenticated, logout, patchUser } = useAuthStore();
   const [needed, setNeeded]   = useState(false);
   const [checked, setChecked] = useState(false);
   const [saving, setSaving]   = useState(false);
@@ -23,11 +23,14 @@ export default function TermsGate() {
     let cancelled = false;
     authApi.me()
       .then((me) => {
-        if (!cancelled && me.legal && me.legal.accepted_version !== me.legal.current_version) setNeeded(true);
+        if (cancelled) return;
+        // Le plan peut avoir changé depuis la connexion (abonnement, résiliation)
+        if (me.plan) patchUser({ plan: me.plan });
+        if (me.legal && me.legal.accepted_version !== me.legal.current_version) setNeeded(true);
       })
       .catch(() => { /* hors ligne : on ne bloque pas */ });
     return () => { cancelled = true; };
-  }, [isAuthenticated]);
+  }, [isAuthenticated, patchUser]);
 
   if (!needed) return null;
 

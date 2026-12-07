@@ -12,6 +12,8 @@ interface AuthState {
   user:          User | null;
   isAuthenticated: boolean;
   setUser:       (user: User, access_token: string, refresh_token: string) => void;
+  /** Met à jour le profil gardé en mémoire (ex. plan après un abonnement). */
+  patchUser:     (patch: Partial<User>) => void;
   logout:        () => void;
 }
 
@@ -32,6 +34,11 @@ export const useAuthStore = create<AuthState>()(
         Cookies.set('access_token',  access_token,  { expires: 7,  secure: true, sameSite: 'strict' });
         Cookies.set('refresh_token', refresh_token, { expires: 30, secure: true, sameSite: 'strict' });
         set({ user, isAuthenticated: true });
+      },
+
+      patchUser: (patch) => {
+        const user = get().user;
+        if (user) set({ user: { ...user, ...patch } });
       },
 
       logout: () => {

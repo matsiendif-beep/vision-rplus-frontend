@@ -14,6 +14,7 @@ import { Spinner, ErrorMessage } from '@/components/ui';
 import { billingApi, extractApiError, type PaidPlan, type SubscriptionInfo } from '@/lib/api/client';
 import { PLANS, fcfa } from '@/lib/legal';
 import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/lib/store';
 
 const FEATURES: Record<PaidPlan, string[]> = {
   pro:     ['3 entreprises', 'Écritures illimitées', 'Toutes les fonctions', 'Support prioritaire'],
@@ -39,7 +40,13 @@ export default function AbonnementPage() {
   const [momoPlan, setMomoPlan] = useState<PaidPlan | null>(null);
 
   const load = useCallback(async () => {
-    try { setInfo(await billingApi.subscription()); setError(null); }
+    try {
+      const data = await billingApi.subscription();
+      setInfo(data);
+      setError(null);
+      // Garder le plan du menu et de la page Entreprises à jour
+      if (data.currentPlan) useAuthStore.getState().patchUser({ plan: data.currentPlan });
+    }
     catch (e) { setError(extractApiError(e)); }
   }, []);
 
