@@ -110,7 +110,9 @@ function simpleSideTable(
   };
 }
 
-export function simpleBalanceSheetDocument(n: SimpleBalanceSheet, n1: SimpleBalanceSheet | null, meta: DocMeta): ExportDocument {
+export function simpleBalanceSheetDocument(
+  n: SimpleBalanceSheet, n1: SimpleBalanceSheet | null, meta: DocMeta & { resultInEquity?: boolean },
+): ExportDocument {
   const hasN1 = !!n1;
   const resultat: ExportRow = {
     cells: ['', 'Résultat de l\'exercice', ...amounts(n.passif.resultat_exercice, n1?.passif.resultat_exercice ?? null, hasN1)],
@@ -127,7 +129,8 @@ export function simpleBalanceSheetDocument(n: SimpleBalanceSheet, n1: SimpleBala
     tables: [
       simpleSideTable('Actif', 'Actif', meta, sectionsOf(n.actif, ACTIF_SECTIONS), n.actif, n1?.actif ?? null, [],
         ['TOTAL ACTIF', n.actif.total_actif, n1?.actif.total_actif ?? null]),
-      simpleSideTable('Passif', 'Passif', meta, sectionsOf(n.passif, PASSIF_SECTIONS), n.passif, n1?.passif ?? null, [resultat],
+      // Sur la page Bilan, le résultat est déjà une ligne des capitaux propres
+      simpleSideTable('Passif', 'Passif', meta, sectionsOf(n.passif, PASSIF_SECTIONS), n.passif, n1?.passif ?? null, meta.resultInEquity ? [] : [resultat],
         ['TOTAL PASSIF', n.passif.total_passif, n1?.passif.total_passif ?? null]),
     ],
   };

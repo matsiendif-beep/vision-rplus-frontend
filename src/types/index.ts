@@ -212,6 +212,8 @@ export interface BalanceSheet {
     dettes_fournisseurs:        AccountBalance[];
     dettes_fiscales_sociales:   AccountBalance[];
     emprunts:                   AccountBalance[];
+    /** Banques créditrices, découverts (bilan de l'analyse). */
+    tresorerie_passif?:         AccountBalance[];
     resultat_exercice:          number;
     total_passif:               number;
   };

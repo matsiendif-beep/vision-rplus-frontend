@@ -54,7 +54,7 @@ function mapIncomeStatement(raw: any): IncomeStatement {
     makeRow('p2', R.subv,    "Subventions d'exploitation",                            p.subventions_expl    ?? 0),
     makeRow('p3', R.autresP, ohada ? 'Autres produits (dont HAO)' : 'Autres produits', p.autres_produits     ?? 0),
     makeRow('p4', R.fin,     'Produits financiers',                                   p.produits_financiers ?? 0),
-  ].filter(r => r.solde > 0);
+  ].filter(r => r.solde !== 0);   // montants négatifs gardés : les lignes doivent faire le total
 
   const charges: AccountBalance[] = [
     makeRow('c1', R.achats,  'Achats et variation de stocks',               c.achats_variation_stocks  ?? 0),
@@ -65,7 +65,7 @@ function mapIncomeStatement(raw: any): IncomeStatement {
     makeRow('c6', R.chFin,   'Charges financières',                         c.charges_financieres       ?? 0),
     makeRow('c7', R.dot,     'Dotations aux amortissements et provisions',  c.dotations_amortissements  ?? 0),
     makeRow('c8', R.is,      "Impôt sur le résultat",                       c.impot_sur_resultat        ?? 0),
-  ].filter(r => r.solde > 0);
+  ].filter(r => r.solde !== 0);   // montants négatifs gardés : les lignes doivent faire le total
 
   return {
     produits,
@@ -123,6 +123,10 @@ function mapBalanceSheet(raw: any): BalanceSheet {
     makeRow('4xx', '4xx',     'Autres dettes',  pc.autres_dettes ?? 0),
   ].filter(r => r.solde !== 0);
 
+  const tresoPassif: AccountBalance[] = [
+    makeRow('5p', ohada ? '52-56' : '512, 519', 'Banques créditrices, découverts', p.tresorerie_passif ?? 0),
+  ].filter(r => r.solde !== 0);
+
   const totalA = a.total_actif  ?? 0;
   const totalP = p.total_passif ?? 0;
 
@@ -139,6 +143,7 @@ function mapBalanceSheet(raw: any): BalanceSheet {
       dettes_fournisseurs:      dettesF,
       dettes_fiscales_sociales: [],
       emprunts,
+      tresorerie_passif: tresoPassif,
       resultat_exercice: cp.resultat_net ?? 0,
       total_passif:      totalP,
     },

@@ -35,7 +35,7 @@ export default function BalanceSheetPage() {
           subtitle={activeFiscalYear?.label ?? '—'}
           actions={
             data && (
-              <ExportMenu build={() => simpleBalanceSheetDocument(data, null, {
+              <ExportMenu build={() => simpleBalanceSheetDocument(data, null, { resultInEquity: true,
                 company: activeCompany.name, currency: activeCompany.currency,
                 period: `${fiscalYearPeriod(activeFiscalYear)} (bilan au ${activeFiscalYear.end_date.slice(0, 10).split('-').reverse().join('/')})`,
               })} />
@@ -183,6 +183,13 @@ export default function BalanceSheetPage() {
                     title="Emprunts"
                     subtitle="Dettes financières"
                     rows={data.passif.emprunts}
+                    currency={activeCompany?.currency}
+                    colorClass="text-emerald-600"
+                  />
+                  <BilanSection
+                    title="Trésorerie - passif"
+                    subtitle="Banques créditrices, découverts"
+                    rows={data.passif.tresorerie_passif ?? []}
                     currency={activeCompany?.currency}
                     colorClass="text-emerald-600"
                   />
