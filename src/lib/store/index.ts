@@ -2,6 +2,7 @@
 //  VISION R+ — Store Zustand
 //  État global : auth + entreprise active
 // ============================================================
+import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import Cookies from 'js-cookie';
@@ -122,3 +123,19 @@ export const useCompanyStore = create<CompanyState>()(
     },
   ),
 );
+
+// ── Session rechargée depuis le navigateur ───────────────────
+/**
+ * Vrai une fois la session enregistrée relue depuis le navigateur.
+ * Tant que c'est faux, `isAuthenticated` vaut encore sa valeur par
+ * défaut (false) : une page ne doit pas renvoyer vers la connexion avant.
+ */
+export function useAuthHydrated(): boolean {
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => {
+    const unsub = useAuthStore.persist.onFinishHydration(() => setHydrated(true));
+    setHydrated(useAuthStore.persist.hasHydrated());
+    return unsub;
+  }, []);
+  return hydrated;
+}

@@ -8,22 +8,24 @@ import MonthlyChart   from '@/components/dashboard/MonthlyChart';
 import RecentEntries  from '@/components/dashboard/RecentEntries';
 import { Card, CardHeader, Spinner, ErrorMessage } from '@/components/ui';
 import { useDashboard, useJournal } from '@/lib/hooks';
-import { useAuthStore, useCompanyStore } from '@/lib/store';
+import { useAuthStore, useCompanyStore, useAuthHydrated } from '@/lib/store';
 import { formatDate, formatAmount, SYSTEM_LABELS } from '@/lib/utils';
 
 export default function DashboardPage() {
   const router                               = useRouter();
   const { isAuthenticated }                  = useAuthStore();
+  const hydrated                             = useAuthHydrated();
   const { activeCompany, activeFiscalYear }  = useCompanyStore();
   const { data: dashboard, loading: dashLoading, error: dashError, refetch } = useDashboard();
   const { data: journalData, loading: journalLoading } = useJournal({ status: 'validee' });
 
-  // Rediriger si non authentifié
+  // Rediriger si non authentifié, une fois la session relue
+  // (sinon un rechargement de la page renvoyait vers la connexion)
   useEffect(() => {
-    if (!isAuthenticated) router.push('/auth/login');
-  }, [isAuthenticated, router]);
+    if (hydrated && !isAuthenticated) router.push('/auth/login');
+  }, [hydrated, isAuthenticated, router]);
 
-  if (!isAuthenticated) return null;
+  if (!hydrated || !isAuthenticated) return null;
 
   // ── Aucune entreprise ────────────────────────────────────
   if (!activeCompany) {
