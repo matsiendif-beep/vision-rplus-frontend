@@ -7,6 +7,7 @@ const DOCS = [
   { href: '/legal/cgu',              label: 'CGU / CGV' },
   { href: '/legal/confidentialite',  label: 'Confidentialité' },
   { href: '/legal/mentions-legales', label: 'Mentions légales' },
+  { href: '/legal/securite',         label: 'Sécurité' },
 ];
 
 export function LegalNav() {

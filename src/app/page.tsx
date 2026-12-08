@@ -32,7 +32,7 @@ const features = [
   {
     icon: Icon.chart,
     title: 'Fiscalité & DSF',
-    desc: 'Déclarations TVA, IS, DSF, TAFIRE précalculés. Liasse fiscale conforme aux normes OHADA et PCG.',
+    desc: 'DSF SYSCOHADA en Excel générée depuis la balance : bilan, compte de résultat, détail par poste et contrôles de cohérence. Déclarations TVA et IS précalculées.',
   },
   {
     icon: Icon.ai,
@@ -42,7 +42,7 @@ const features = [
   {
     icon: Icon.shield,
     title: 'Sécurité & multi-utilisateurs',
-    desc: 'Gestion des rôles (admin, comptable, lecture). Connexions chiffrées, mots de passe protégés, accès cloisonnés par entreprise.',
+    desc: 'Invitez votre comptable ou vos clients avec un rôle (administrateur, comptable, lecture seule). Connexions chiffrées, accès cloisonnés par dossier, export complet de vos données à tout moment.',
   },
   {
     icon: Icon.globe,
@@ -85,7 +85,7 @@ const plans: {
     features: [
       '3 entreprises',
       'Écritures illimitées',
-      'Fiscalité & DSF complète',
+      'Fiscalité & DSF SYSCOHADA (Excel)',
       'Immobilisations & amortissements',
       'Gestion bancaire & rapprochement',
       'Export PDF & CSV (Excel)',
@@ -178,6 +178,7 @@ export default function LandingPage() {
           {/* Desktop nav */}
           <div className="hidden md:flex items-center gap-8">
             <a href="#demo" className="text-sm text-gray-600 hover:text-brand-navy transition-colors">Démo</a>
+            <a href="#cabinets" className="text-sm text-gray-600 hover:text-brand-navy transition-colors">Cabinets & DSF</a>
             <a href="#features" className="text-sm text-gray-600 hover:text-brand-navy transition-colors">Fonctionnalités</a>
             <a href="#systems" className="text-sm text-gray-600 hover:text-brand-navy transition-colors">OHADA & PCG</a>
             <a href="#pricing" className="text-sm text-gray-600 hover:text-brand-navy transition-colors">{LAUNCH.founderAccess ? 'Offre de lancement' : 'Tarifs'}</a>
@@ -292,6 +293,47 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ── CABINETS : DE LA BALANCE À LA DSF ───────────────────── */}
+      <section id="cabinets" className="py-20 px-4 sm:px-6 bg-brand-navy scroll-mt-20">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 bg-brand-orange/20 text-brand-orange text-xs font-semibold px-4 py-2 rounded-full mb-5">
+              Clôture de l&apos;exercice et DSF
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">De la balance à la DSF, sans ressaisie</h2>
+            <p className="text-white/70 text-lg max-w-2xl mx-auto">
+              Pour les cabinets et les services comptables : gardez votre logiciel de saisie, Vision R+ produit les livrables de fin d&apos;exercice.
+            </p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6 mb-12">
+            {[
+              { n: '1', t: 'Importez la balance', d: 'Balance N et N-1 depuis Sage, Excel ou CSV. Les comptes sont rattachés au plan SYSCOHADA révisé.' },
+              { n: '2', t: 'Contrôlez les états', d: 'Bilan et compte de résultat comparatifs N / N-1, analyse financière, détail compte par compte.' },
+              { n: '3', t: 'Téléchargez la DSF', d: 'Classeur Excel : fiche d’identification, bilan actif et passif, compte de résultat, détail par poste et contrôles de cohérence.' },
+            ].map((s) => (
+              <div key={s.n} className="bg-white/5 border border-white/10 rounded-2xl p-6">
+                <div className="w-10 h-10 bg-brand-orange text-white font-bold rounded-xl flex items-center justify-center mb-4">{s.n}</div>
+                <h3 className="font-bold text-white text-lg mb-2">{s.t}</h3>
+                <p className="text-white/60 text-sm leading-relaxed">{s.d}</p>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a href="mailto:contact@visionrplus.com?subject=D%C3%A9monstration%20Vision%20R%2B%20sur%20nos%20chiffres"
+              className="w-full sm:w-auto text-center bg-brand-orange hover:bg-brand-orange-400 text-white font-bold px-8 py-4 rounded-2xl transition-all">
+              Demander une démo de 15 min sur vos chiffres
+            </a>
+            <Link href="/auth/register"
+              className="w-full sm:w-auto text-center border-2 border-white/30 text-white font-semibold px-8 py-4 rounded-2xl hover:bg-white hover:text-brand-navy transition-all">
+              Essayer avec le dossier de démonstration
+            </Link>
+          </div>
+          <p className="text-center text-white/50 text-sm mt-6">
+            Vos données restent à vous : export complet en Excel à tout moment. <Link href="/legal/securite" className="underline hover:text-white">Sécurité et confidentialité</Link>
+          </p>
+        </div>
+      </section>
+
       {/* ── PAYS TICKER ────────────────────────────────────────── */}
       <div className="bg-brand-navy py-4 overflow-hidden">
         <div className="flex gap-8 animate-[scroll_20s_linear_infinite] whitespace-nowrap" style={{ animation: 'none' }}>
@@ -354,7 +396,7 @@ export default function LandingPage() {
                 </div>
               </div>
               <ul className="space-y-3">
-                {['17 pays d\'Afrique subsaharienne', 'Plan comptable SYSCOHADA révisé', 'DSF, TAFIRE, liasse fiscale', 'Devises XAF, XOF, USD, EUR', 'Congo, Cameroun, Côte d\'Ivoire, Sénégal…'].map(item => (
+                {['17 pays d\'Afrique subsaharienne', 'Plan comptable SYSCOHADA révisé', 'DSF SYSCOHADA en Excel, avec contrôles', 'Devises XAF, XOF, USD, EUR', 'Congo, Cameroun, Côte d\'Ivoire, Sénégal…'].map(item => (
                   <li key={item} className="flex items-center gap-3 text-gray-600 text-sm">
                     <span className="w-5 h-5 bg-brand-orange/10 text-brand-orange rounded-full flex items-center justify-center flex-shrink-0"><Icon.check /></span>
                     {item}
@@ -519,6 +561,7 @@ export default function LandingPage() {
                   { label: 'Conditions générales (CGU / CGV)', href: '/legal/cgu' },
                   { label: 'Politique de confidentialité', href: '/legal/confidentialite' },
                   { label: 'Mentions légales', href: '/legal/mentions-legales' },
+                  { label: 'Sécurité et réversibilité', href: '/legal/securite' },
                 ].map(l => (
                   <li key={l.label}><a href={l.href} className="text-gray-400 text-sm hover:text-brand-orange transition-colors">{l.label}</a></li>
                 ))}

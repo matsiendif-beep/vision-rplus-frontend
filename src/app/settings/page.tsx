@@ -1,17 +1,21 @@
 'use client';
-import { useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useForm }  from 'react-hook-form';
-import { Save, Loader2, Globe2, Bell, Shield, User, Lock, UserX, AlertTriangle, Download } from 'lucide-react';
+import { Save, Loader2, Globe2, Bell, Shield, User, Lock, UserX, AlertTriangle, Download, Users, Mail, Trash2, Check, X } from 'lucide-react';
 import { toast } from 'sonner';
 import Header  from '@/components/layout/Header';
 import { Card, CardHeader, Badge } from '@/components/ui';
-import { companiesApi, authApi, journalApi, analyticsApi, extractApiError } from '@/lib/api/client';
+import { companiesApi, authApi, journalApi, analyticsApi, membersApi, extractApiError } from '@/lib/api/client';
+import type { CompanyMemberRow, PendingInvitation, MemberRole } from '@/lib/api/client';
 import { useCompanyStore, useAuthStore }  from '@/lib/store';
 import { cn, SYSTEM_LABELS, PLAN_LABELS } from '@/lib/utils';
 import type { AccountingSystem, Currency } from '@/types';
 
 const SECTIONS = [
   { id: 'company',  label: 'Entreprise active',   icon: Globe2 },
+  { id: 'team',     label: 'Collaborateurs',      icon: Users },
+  { id: 'invitations', label: 'Invitations reçues', icon: Mail },
   { id: 'profile',  label: 'Profil utilisateur',  icon: User },
   { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'security', label: 'Sécurité',            icon: Shield },
@@ -27,7 +31,14 @@ const CURRENCIES: { value: Currency; label: string }[] = [
 ];
 
 export default function SettingsPage() {
-  const [activeSection, setActiveSection] = useState('company');
+  return <Suspense fallback={null}><SettingsContent /></Suspense>;
+}
+
+function SettingsContent() {
+  const params = useSearchParams();
+  const initialTab = params.get('tab');
+  const [activeSection, setActiveSection] = useState(
+    initialTab && SECTIONS.some((s) => s.id === initialTab) ? initialTab : 'company');
   const { activeCompany, setActiveCompany } = useCompanyStore();
   const { user }                            = useAuthStore();
 
@@ -61,6 +72,8 @@ export default function SettingsPage() {
             {/* ── Contenu section ───────────────────── */}
             <div className="flex-1 min-w-0 animate-fade-in">
               {activeSection === 'company'  && <CompanySettings company={activeCompany} onUpdate={setActiveCompany} />}
+              {activeSection === 'team'     && <TeamSettings company={activeCompany} />}
+              {activeSection === 'invitations' && <InvitationsInbox />}
               {activeSection === 'profile'  && <ProfileSettings user={user} />}
               {activeSection === 'notifications' && <NotificationsSettings />}
               {activeSection === 'security' && <SecuritySettings />}
@@ -473,5 +486,181 @@ function AccountClosure() {
         </div>
       </Card>
     </div>
+  );
+}
+
+// ── Section : Collaborateurs du dossier ───────────────────────
+const ROLE_OPTIONS: { value: MemberRole; label: string; desc: string }[] = [
+  { value: 'comptable', label: 'Comptable',     desc: 'Saisie, imports, états et déclarations' },
+  { value: 'lecture',   label: 'Lecture seule', desc: 'Consulter et exporter, sans rien modifier' },
+  { value: 'admin',     label: 'Administrateur', desc: 'Tout, y compris inviter d\'autres personnes' },
+];
+const roleLabel = (r: string) => ROLE_OPTIONS.find((o) => o.value === r)?.label ?? r;
+
+function TeamSettings({ company }: { company: any }) {
+  const [data, setData]       = useState<{ owner: any; members: CompanyMemberRow[] } | null>(null);
+  const [error, setError]     = useState<string | null>(null);
+  const [email, setEmail]     = useState('');
+  const [role, setRole]       = useState<MemberRole>('comptable');
+  const [sending, setSending] = useState(false);
+
+  const load = useCallback(() => {
+    if (!company?.id) return;
+    setError(null);
+    membersApi.list(company.id).then(setData).catch((e) => { setData(null); setError(extractApiError(e)); });
+  }, [company?.id]);
+  useEffect(() => { load(); }, [load]);
+
+  if (!company) return <Card className="p-6"><p className="text-sm text-slate-500">Choisissez d&apos;abord une entreprise.</p></Card>;
+
+  const invite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSending(true);
+    try {
+      const r = await membersApi.invite(company.id, email.trim(), role);
+      toast.success(r.message, { duration: 8000 });
+      setEmail('');
+      load();
+    } catch (err) { toast.error(extractApiError(err)); }
+    finally { setSending(false); }
+  };
+  const change = async (m: CompanyMemberRow, r: MemberRole) => {
+    try { await membersApi.changeRole(company.id, m.id, r); toast.success('Rôle modifié'); load(); }
+    catch (err) { toast.error(extractApiError(err)); }
+  };
+  const remove = async (m: CompanyMemberRow) => {
+    if (!confirm(`Retirer l'accès de ${m.first_name} ${m.last_name} au dossier ${company.name} ?`)) return;
+    try { await membersApi.remove(company.id, m.id); toast.success('Accès retiré'); load(); }
+    catch (err) { toast.error(extractApiError(err)); }
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card className="p-6">
+        <CardHeader title="Collaborateurs du dossier" subtitle={`Qui peut travailler sur ${company.name}`} />
+        {error ? (
+          <p className="text-sm text-slate-500">{error}</p>
+        ) : !data ? (
+          <Loader2 className="w-5 h-5 animate-spin text-slate-400" />
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {data.owner && (
+              <div className="flex items-center justify-between py-3">
+                <div>
+                  <p className="text-sm font-semibold text-brand-navy">{data.owner.first_name} {data.owner.last_name}</p>
+                  <p className="text-xs text-slate-400">{data.owner.email}</p>
+                </div>
+                <Badge variant="blue">Titulaire</Badge>
+              </div>
+            )}
+            {data.members.map((m) => (
+              <div key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div>
+                  <p className="text-sm font-semibold text-brand-navy">{m.first_name} {m.last_name}</p>
+                  <p className="text-xs text-slate-400">{m.email}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {m.status === 'en_attente' && <Badge variant="amber">Invitation en attente</Badge>}
+                  <select value={m.role} onChange={(e) => change(m, e.target.value as MemberRole)} className="input py-1.5 text-sm w-40">
+                    {ROLE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </select>
+                  <button onClick={() => remove(m)} title="Retirer l'accès" className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+            {data.members.length === 0 && (
+              <p className="py-3 text-sm text-slate-500">Personne d&apos;autre n&apos;a accès à ce dossier pour l&apos;instant.</p>
+            )}
+          </div>
+        )}
+      </Card>
+
+      {!error && (
+        <Card className="p-6">
+          <CardHeader title="Inviter une personne" subtitle="Votre comptable, votre client ou un collaborateur du cabinet" />
+          <form onSubmit={invite} className="space-y-4">
+            <div>
+              <label className="label">Adresse email</label>
+              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="input" placeholder="nom@cabinet.com" />
+            </div>
+            <div>
+              <label className="label">Rôle</label>
+              <div className="grid sm:grid-cols-3 gap-2">
+                {ROLE_OPTIONS.map((o) => (
+                  <button type="button" key={o.value} onClick={() => setRole(o.value)}
+                    className={cn('text-left p-3 rounded-xl border text-sm transition-all',
+                      role === o.value ? 'border-brand-orange bg-brand-orange/5' : 'border-slate-200 hover:border-slate-300')}>
+                    <span className="font-semibold text-brand-navy block">{o.label}</span>
+                    <span className="text-xs text-slate-500">{o.desc}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button type="submit" disabled={sending} className="btn-primary flex items-center gap-2">
+              {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />} Envoyer l&apos;invitation
+            </button>
+            <p className="text-xs text-slate-400">
+              La personne reçoit un email et accepte depuis son compte (Paramètres → Invitations reçues).
+              Si elle n&apos;a pas encore de compte, elle est invitée à en créer un gratuitement avec cette adresse.
+            </p>
+          </form>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+// ── Section : Invitations reçues ──────────────────────────────
+function InvitationsInbox() {
+  const [rows, setRows] = useState<PendingInvitation[] | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const load = useCallback(() => { membersApi.myInvitations().then(setRows).catch(() => setRows([])); }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const respond = async (inv: PendingInvitation, accept: boolean) => {
+    setBusy(inv.id);
+    try {
+      await membersApi.respond(inv.id, accept);
+      toast.success(accept ? `Vous avez maintenant accès au dossier ${inv.company.name}` : 'Invitation refusée');
+      if (accept) {
+        const r = await companiesApi.list();
+        useCompanyStore.getState().setCompanies([...r.owned, ...r.shared]);
+      }
+      load();
+    } catch (err) { toast.error(extractApiError(err)); }
+    finally { setBusy(null); }
+  };
+
+  return (
+    <Card className="p-6">
+      <CardHeader title="Invitations reçues" subtitle="Dossiers sur lesquels on vous invite à travailler" />
+      {!rows ? <Loader2 className="w-5 h-5 animate-spin text-slate-400" /> : rows.length === 0 ? (
+        <p className="text-sm text-slate-500">Aucune invitation en attente.</p>
+      ) : (
+        <div className="divide-y divide-slate-100">
+          {rows.map((inv) => (
+            <div key={inv.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div>
+                <p className="text-sm font-semibold text-brand-navy">{inv.company.name}</p>
+                <p className="text-xs text-slate-500">
+                  {inv.inviter ? `Invité par ${inv.inviter} · ` : ''}Rôle : {roleLabel(inv.role)} · {SYSTEM_LABELS[inv.company.accounting_system as AccountingSystem] ?? inv.company.accounting_system}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button disabled={busy === inv.id} onClick={() => respond(inv, true)} className="btn-primary flex items-center gap-1.5 py-1.5">
+                  <Check className="w-4 h-4" /> Accepter
+                </button>
+                <button disabled={busy === inv.id} onClick={() => respond(inv, false)} className="btn-secondary flex items-center gap-1.5 py-1.5">
+                  <X className="w-4 h-4" /> Refuser
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </Card>
   );
 }

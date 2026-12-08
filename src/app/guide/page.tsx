@@ -204,7 +204,7 @@ const faq = [
   },
   {
     q: 'Puis-je travailler avec mon comptable sur Vision R+ ?',
-    a: 'Oui. Le plan Cabinet permet d\'inviter des collaborateurs avec des rôles différents (admin, comptable, lecture). Votre comptable peut accéder à votre dossier sans voir votre mot de passe.',
+    a: 'Oui. Dans Paramètres → Collaborateurs, invitez votre comptable, votre client ou un collaborateur par email, avec le rôle comptable, lecture seule ou administrateur. La personne accepte depuis son propre compte : personne ne partage de mot de passe.',
   },
   {
     q: 'Que se passe-t-il si je dépasse la limite du plan Gratuit ?',

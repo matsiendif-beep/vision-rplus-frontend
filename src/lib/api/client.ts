@@ -153,6 +153,34 @@ export const companiesApi = {
 };
 
 // ─────────────────────────────────────────────────────────────
+//  COLLABORATEURS ET INVITATIONS
+// ─────────────────────────────────────────────────────────────
+export type MemberRole = 'admin' | 'comptable' | 'lecture';
+export interface CompanyMemberRow {
+  id: string; role: MemberRole; status: 'acceptee' | 'en_attente';
+  first_name: string; last_name: string; email: string; created_at: string;
+}
+export interface PendingInvitation {
+  id: string; role: MemberRole; created_at: string; inviter: string | null;
+  company: { id: string; name: string; accounting_system: string; country: string };
+}
+export const membersApi = {
+  list: (companyId: string) =>
+    api.get<{ owner: { first_name: string; last_name: string; email: string } | null; members: CompanyMemberRow[] }>(
+      `/companies/${companyId}/members`).then((r) => r.data),
+  invite: (companyId: string, email: string, role: MemberRole) =>
+    api.post<{ status: string; message: string }>(`/companies/${companyId}/members`, { email, role }).then((r) => r.data),
+  changeRole: (companyId: string, memberId: string, role: MemberRole) =>
+    api.patch(`/companies/${companyId}/members/${memberId}`, { role }).then((r) => r.data),
+  remove: (companyId: string, memberId: string) =>
+    api.delete(`/companies/${companyId}/members/${memberId}`).then((r) => r.data),
+  myInvitations: () =>
+    api.get<PendingInvitation[]>('/invitations').then((r) => r.data),
+  respond: (id: string, accept: boolean) =>
+    api.post(`/invitations/${id}/respond`, { accept }).then((r) => r.data),
+};
+
+// ─────────────────────────────────────────────────────────────
 //  ACCOUNTS
 // ─────────────────────────────────────────────────────────────
 export const accountsApi = {
