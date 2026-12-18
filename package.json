@@ -23,6 +23,7 @@
     "tailwind-merge":      "^2.2.2",
     "lucide-react":        "^0.372.0",
     "sonner":              "^1.4.41",
+    "@vercel/analytics":   "^1.6.1",
     "jspdf":               "^4.2.1",
     "jspdf-autotable":     "^5.0.9",
     "exceljs":             "^4.4.0",

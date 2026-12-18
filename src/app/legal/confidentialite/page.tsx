@@ -60,7 +60,7 @@ export default function ConfidentialitePage() {
         head={['Prestataire', 'Rôle', 'Localisation']}
         rows={[
           ['Railway Corporation', 'Hébergement de l\'application et de la base de données', 'Serveurs en Europe de l\'Ouest (société américaine)'],
-          ['Vercel Inc.', 'Hébergement du site web', 'Réseau mondial (société américaine)'],
+          ['Vercel Inc.', 'Hébergement du site web et mesure d\'audience anonyme', 'Réseau mondial (société américaine)'],
           ['Stripe', 'Paiement par carte', 'Union européenne / États-Unis'],
           ['CinetPay', 'Paiement Mobile Money', 'Côte d\'Ivoire'],
           ['Brevo', 'Envoi des emails', 'France / Union européenne'],
@@ -101,7 +101,11 @@ export default function ConfidentialitePage() {
 
       <H2 id="cookies">7. Cookies et stockage local</H2>
       <P>
-        Nous n&apos;utilisons <b>aucun cookie publicitaire ni outil de mesure d&apos;audience</b>. Le site enregistre
+        Nous n&apos;utilisons <b>aucun cookie publicitaire</b>. Pour savoir combien de personnes visitent le site et
+        quelles pages sont consultées, nous utilisons Vercel Web Analytics, une mesure d&apos;audience <b>sans cookie</b> :
+        elle ne dépose rien dans votre navigateur, ne vous suit pas d&apos;un site à l&apos;autre et ne conserve ni votre
+        adresse IP ni aucun identifiant personnel (les visites sont comptées de façon anonyme et agrégée, et les
+        paramètres d&apos;adresse des pages sont supprimés avant l&apos;envoi). Le site enregistre par ailleurs
         uniquement, dans votre navigateur, les éléments strictement nécessaires à son fonctionnement : vos jetons de
         connexion (cookies) et vos préférences d&apos;affichage, comme l&apos;entreprise sélectionnée (stockage local).
         Ces éléments ne nécessitent pas votre consentement et sont effacés à la déconnexion.
