@@ -80,6 +80,10 @@ export const authApi = {
   resetPassword: (token: string, newPassword: string) =>
     api.post<{ message: string }>('/auth/reset-password', { token, new_password: newPassword }).then((r) => r.data),
 
+  /** Confirme l'adresse à partir du lien de l'email de bienvenue */
+  verifyEmail: (token: string) =>
+    api.post<{ message: string }>('/auth/verify-email', { token }).then((r) => r.data),
+
   changePassword: (currentPassword: string, newPassword: string) =>
     api.patch<{ message: string }>('/auth/change-password', {
       current_password: currentPassword,
