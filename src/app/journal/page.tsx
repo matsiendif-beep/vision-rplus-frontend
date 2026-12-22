@@ -1,5 +1,6 @@
 'use client';
-import { useState, useCallback, useRef } from 'react';
+import { Suspense, useState, useCallback, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useForm, useFieldArray } from 'react-hook-form';
 import {
   Plus, Search, Filter, CheckCircle2,
@@ -24,9 +25,19 @@ import type { JournalType, Account, CreateEntryForm } from '@/types';
 const JOURNAL_TYPES: JournalType[] = ['achats', 'ventes', 'banque', 'caisse', 'od', 'salaires', 'actif'];
 
 export default function JournalPage() {
+  return (
+    <Suspense fallback={null}>
+      <JournalContent />
+    </Suspense>
+  );
+}
+
+function JournalContent() {
+  // Le tableau de bord ouvre le journal filtré sur une écriture : /journal?search=…
+  const initialSearch = useSearchParams().get('search') ?? '';
   const { activeCompany, activeFiscalYear } = useCompanyStore();
   const [page, setPage]         = useState(1);
-  const [search, setSearch]     = useState('');
+  const [search, setSearch]     = useState(initialSearch);
   const [filterType, setFilter] = useState('');
   const [showModal, setShowModal]       = useState(false);
   const [editingEntry, setEditingEntry] = useState<any | null>(null);

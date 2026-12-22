@@ -62,7 +62,7 @@ export default function RecentEntries({ entries, currency = 'EUR', loading }: Re
                   </td>
                   <td className="table-cell font-medium text-brand-navy max-w-xs">
                     <Link
-                      href={`/journal/${entry.id}`}
+                      href={`/journal?search=${encodeURIComponent(entry.libelle)}`}
                       className="hover:text-brand-orange transition-colors line-clamp-1"
                     >
                       {entry.libelle}
