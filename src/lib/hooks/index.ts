@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
 import { financialApi, analyticsApi, companiesApi, journalApi, extractApiError } from '@/lib/api/client';
-import { useCompanyStore } from '@/lib/store';
+import { useAuthStore, useAuthHydrated, useCompanyStore } from '@/lib/store';
 import type { Dashboard, IncomeStatement, BalanceSheet, PaginatedEntries, Company, AccountBalance } from '@/types';
 
 // ── Helpers de transformation backend → types frontend ────────
@@ -238,6 +238,25 @@ export function useJournal(params?: Record<string, string | number>) {
 
   useEffect(() => { fetch(); }, [fetch]);
   return { data, loading, error, refetch: fetch };
+}
+
+// ── Hook : charger les entreprises dès l'ouverture de l'espace connecté ──
+//  Le navigateur ne mémorise que l'entreprise active : sur un nouvel appareil,
+//  sans ce chargement, le tableau de bord croyait le compte vide.
+export function useLoadCompanies() {
+  const hydrated        = useAuthHydrated();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const status          = useCompanyStore((s) => s.companiesStatus);
+
+  useEffect(() => {
+    if (!hydrated || !isAuthenticated) return;
+    const { companiesStatus, setCompaniesStatus, setCompanies } = useCompanyStore.getState();
+    if (companiesStatus !== 'idle') return;
+    setCompaniesStatus('loading');
+    companiesApi.list()
+      .then((r) => setCompanies([...r.owned, ...r.shared]))
+      .catch(() => setCompaniesStatus('error'));
+  }, [hydrated, isAuthenticated, status]);
 }
 
 // ── Hook : entreprises ────────────────────────────────────────

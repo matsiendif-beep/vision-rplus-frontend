@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, useState, useCallback, useRef } from 'react';
+import { Suspense, useState, useCallback, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useForm, useFieldArray } from 'react-hook-form';
 import {
@@ -628,6 +628,12 @@ function EntryModal({
     setAccountDisplays(newDisplays);
   };
 
+  // Petite fenêtre : faire défiler le formulaire pour montrer toute la liste
+  const suggestionsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    suggestionsRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [accountSuggestions, activeLineIndex]);
+
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
          onClick={(e) => { if (e.target === e.currentTarget) setAccountSuggestions([]); }}>
@@ -736,7 +742,8 @@ function EntryModal({
                       autoComplete="off"
                     />
                     {activeLineIndex === index && accountSuggestions.length > 0 && (
-                      <div className="absolute left-0 right-0 top-full mt-0.5 bg-white
+                      <div ref={suggestionsRef}
+                           className="absolute left-0 w-max min-w-full max-w-[min(24rem,70vw)] top-full mt-0.5 bg-white
                                       border border-slate-200 rounded-xl shadow-lg z-50
                                       max-h-48 overflow-y-auto">
                         {accountSuggestions.map((acc) => (
@@ -751,7 +758,7 @@ function EntryModal({
                                        flex items-center gap-2 transition-colors border-b
                                        border-slate-50 last:border-0"
                           >
-                            <span className="font-mono font-bold text-brand-navy w-12 flex-shrink-0
+                            <span className="font-mono font-bold text-brand-navy min-w-[3rem] flex-shrink-0
                                              bg-slate-100 px-1.5 py-0.5 rounded text-xs">
                               {acc.code}
                             </span>

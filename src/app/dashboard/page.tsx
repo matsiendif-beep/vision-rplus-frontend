@@ -15,7 +15,7 @@ export default function DashboardPage() {
   const router                               = useRouter();
   const { isAuthenticated }                  = useAuthStore();
   const hydrated                             = useAuthHydrated();
-  const { activeCompany, activeFiscalYear }  = useCompanyStore();
+  const { activeCompany, activeFiscalYear, companiesStatus, setCompaniesStatus } = useCompanyStore();
   const { data: dashboard, loading: dashLoading, error: dashError, refetch } = useDashboard();
   const { data: journalData, loading: journalLoading } = useJournal({ status: 'validee' });
 
@@ -26,6 +26,27 @@ export default function DashboardPage() {
   }, [hydrated, isAuthenticated, router]);
 
   if (!hydrated || !isAuthenticated) return null;
+
+  // ── Liste des entreprises pas encore reçue du serveur ────
+  if (!activeCompany && companiesStatus !== 'ready') {
+    return (
+      <div className="flex flex-col">
+        <Header title="Dashboard" />
+        <div className="flex-1 flex items-center justify-center p-8">
+          {companiesStatus === 'error' ? (
+            <div className="max-w-md w-full text-center">
+              <ErrorMessage message="Impossible de charger vos entreprises. Vérifiez votre connexion, puis réessayez." />
+              <button onClick={() => setCompaniesStatus('idle')} className="btn-secondary mt-4 mx-auto">
+                <RefreshCw className="w-4 h-4" /> Réessayer
+              </button>
+            </div>
+          ) : (
+            <Spinner />
+          )}
+        </div>
+      </div>
+    );
+  }
 
   // ── Aucune entreprise ────────────────────────────────────
   if (!activeCompany) {

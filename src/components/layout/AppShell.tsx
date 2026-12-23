@@ -4,10 +4,12 @@ import { usePathname } from 'next/navigation';
 import Sidebar from './Sidebar';
 import { SidebarContext } from './SidebarContext';
 import TermsGate from './TermsGate';
+import { useLoadCompanies } from '@/lib/hooks';
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  useLoadCompanies();
 
   // Auto-close sidebar when navigating on mobile
   useEffect(() => { setOpen(false); }, [pathname]);

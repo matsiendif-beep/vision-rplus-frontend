@@ -65,9 +65,12 @@ interface CompanyState {
   activeCompany:    Company | null;
   activeFiscalYear: FiscalYear | null;
   companies:        Company[];
+  /** Chargement de la liste depuis le serveur (non enregistré dans le navigateur) */
+  companiesStatus:  'idle' | 'loading' | 'ready' | 'error';
   setActiveCompany:    (company: Company) => void;
   setActiveFiscalYear: (fy: FiscalYear) => void;
   setCompanies:        (companies: Company[]) => void;
+  setCompaniesStatus:  (status: CompanyState['companiesStatus']) => void;
   clear:               () => void;
 }
 
@@ -77,6 +80,7 @@ export const useCompanyStore = create<CompanyState>()(
       activeCompany:    null,
       activeFiscalYear: null,
       companies:        [],
+      companiesStatus:  'idle',
 
       setActiveCompany: (company) => {
         set({ activeCompany: company });
@@ -88,7 +92,7 @@ export const useCompanyStore = create<CompanyState>()(
       setActiveFiscalYear: (fy) => set({ activeFiscalYear: fy }),
 
       setCompanies: (companies) => {
-        set({ companies });
+        set({ companies, companiesStatus: 'ready' });
         const current = useCompanyStore.getState().activeCompany;
         // Vérifier que l'entreprise active appartient bien à cet utilisateur
         const isAccessible = current && companies.some((c) => c.id === current.id);
@@ -112,7 +116,9 @@ export const useCompanyStore = create<CompanyState>()(
         });
       },
 
-      clear: () => set({ activeCompany: null, activeFiscalYear: null, companies: [] }),
+      setCompaniesStatus: (companiesStatus) => set({ companiesStatus }),
+
+      clear: () => set({ activeCompany: null, activeFiscalYear: null, companies: [], companiesStatus: 'idle' }),
     }),
     {
       name: 'visionrplus-company',
